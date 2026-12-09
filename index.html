@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>Симулятор жизни</title>
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <div id="aria-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header id="ui-panel" class="ui-panel">
+    <button type="button" id="btn-toggle-panel" aria-expanded="false" aria-controls="ui-panel-body">
+      Панель UI
+    </button>
+    <div id="ui-panel-body" class="ui-panel-body" hidden>
+      <div class="panel-nav">
+        <button type="button" id="btn-undo">Назад</button>
+        <button type="button" id="btn-redo">Вперёд</button>
+      </div>
+      <p class="panel-title">Симулятор жизни · <span id="build-label">Сборка 2</span></p>
+      <p id="panel-datetime" class="panel-line">—</p>
+      <ul class="stats-list" aria-label="Характеристики">
+        <li>Имя: <span id="st-name">—</span>, <span id="st-age">—</span> лет</li>
+        <li>Место: <span id="st-place">—</span></li>
+        <li>Здоровье: <span id="st-health">—</span></li>
+        <li>Энергия: <span id="st-energy">—</span></li>
+        <li>Голод: <span id="st-hunger">—</span></li>
+        <li>Гигиена: <span id="st-hygiene">—</span></li>
+        <li>Настроение: <span id="st-mood">—</span></li>
+        <li>Репутация: <span id="st-rep">—</span></li>
+        <li>Деньги: <span id="st-money">—</span></li>
+      </ul>
+      <div class="panel-actions">
+        <button type="button" id="btn-cheats" hidden>Читы</button>
+        <button type="button" id="btn-settings">Настройки</button>
+        <button type="button" id="btn-saves">Сохранение</button>
+        <button type="button" id="btn-restart">Перезапустить</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="screen-age" class="screen" aria-labelledby="age-h">
+      <h1 id="age-h" tabindex="-1">Возрастное ограничение</h1>
+      <p>Игра содержит контент 18+. Продолжая, вы подтверждаете, что вам есть 18 лет.</p>
+      <ul class="menu">
+        <li><button type="button" id="btn-age-yes">Да, мне 18 или больше</button></li>
+        <li><button type="button" id="btn-age-no">Нет</button></li>
+      </ul>
+    </section>
+
+    <section id="screen-menu" class="screen" hidden aria-labelledby="menu-h">
+      <h1 id="menu-h" tabindex="-1">Симулятор жизни</h1>
+      <p>Текстовая жизнь: страна, семья, учёба, работа, отношения. Управление кнопками и Tab.</p>
+      <ul class="menu">
+        <li><button type="button" id="btn-continue" hidden>Продолжить</button></li>
+        <li><button type="button" id="btn-new">Новая жизнь</button></li>
+        <li><button type="button" id="btn-menu-saves">Сохранения</button></li>
+        <li><button type="button" id="btn-menu-settings">Настройки</button></li>
+        <li><button type="button" id="btn-about">Об игре</button></li>
+      </ul>
+    </section>
+
+    <section id="screen-create" class="screen" hidden aria-labelledby="create-h">
+      <h1 id="create-h" tabindex="-1">Создание персонажа</h1>
+      <form id="form-create">
+        <fieldset>
+          <legend>Основное</legend>
+          <p>
+            <label for="c-first">Имя</label>
+            <input id="c-first" name="first" required autocomplete="off">
+          </p>
+          <p>
+            <label for="c-last">Фамилия</label>
+            <input id="c-last" name="last" required autocomplete="off">
+          </p>
+          <p>
+            <label for="c-gender">Пол</label>
+            <select id="c-gender" name="gender" required>
+              <option value="female">Женский</option>
+              <option value="male">Мужской</option>
+            </select>
+          </p>
+          <p>
+            <label for="c-age">Возраст на старте</label>
+            <input id="c-age" name="age" type="number" min="0" max="30" value="14" required>
+          </p>
+        </fieldset>
+        <fieldset>
+          <legend>Происхождение</legend>
+          <p>
+            <label for="c-country">Страна</label>
+            <select id="c-country" name="country" required></select>
+          </p>
+          <p>
+            <label for="c-city">Город</label>
+            <select id="c-city" name="city" required></select>
+          </p>
+          <p>
+            <label for="c-nation">Нация</label>
+            <select id="c-nation" name="nation" required></select>
+          </p>
+          <p>
+            <label for="c-religion">Религия</label>
+            <select id="c-religion" name="religion" required>
+              <option>православие</option>
+              <option>ислам</option>
+              <option>католицизм</option>
+              <option>протестантизм</option>
+              <option>буддизм</option>
+              <option>иудаизм</option>
+              <option>индуизм</option>
+              <option>атеизм</option>
+              <option>другое</option>
+            </select>
+          </p>
+          <p>
+            <label for="c-family">Семья</label>
+            <select id="c-family" name="family" required>
+              <option value="two">Мать и отец</option>
+              <option value="single">Один родитель</option>
+              <option value="orphanage">Детский дом</option>
+            </select>
+          </p>
+          <p>
+            <label for="c-wealth">Достаток семьи</label>
+            <select id="c-wealth" name="wealth" required>
+              <option value="poor">Бедная</option>
+              <option value="average" selected>Средняя</option>
+              <option value="rich">Обеспеченная</option>
+            </select>
+          </p>
+        </fieldset>
+        <fieldset>
+          <legend>Внешность</legend>
+          <p>
+            <label for="c-eyes">Глаза</label>
+            <select id="c-eyes" name="eyes">
+              <option>карие</option><option>голубые</option><option>серые</option>
+              <option>зелёные</option><option>чёрные</option><option>янтарные</option>
+            </select>
+          </p>
+          <p>
+            <label for="c-hair">Волосы</label>
+            <select id="c-hair" name="hair">
+              <option>чёрные</option><option>тёмно-русые</option><option>русые</option>
+              <option>каштановые</option><option>рыжие</option><option>светлые</option><option>блонд</option>
+            </select>
+          </p>
+          <p>
+            <label for="c-height">Рост</label>
+            <select id="c-height" name="height">
+              <option>низкий</option><option>ниже среднего</option>
+              <option selected>средний</option>
+              <option>выше среднего</option><option>высокий</option>
+            </select>
+          </p>
+          <p>
+            <label for="c-body">Телосложение</label>
+            <select id="c-body" name="body">
+              <option>худощавое</option><option selected>обычное</option>
+              <option>атлетическое</option><option>полное</option>
+            </select>
+          </p>
+          <p>
+            <label for="c-beauty">Внешность (влияние на события)</label>
+            <select id="c-beauty" name="beauty">
+              <option value="1">неприметная</option>
+              <option value="2">обычная</option>
+              <option value="3" selected>приятная</option>
+              <option value="4">красивая</option>
+              <option value="5">очень красивая</option>
+              <option value="6">яркая красота</option>
+              <option value="7">ангельская красота</option>
+            </select>
+          </p>
+        </fieldset>
+        <p>
+          <button type="submit" id="btn-start-life">Начать жизнь</button>
+          <button type="button" id="btn-create-back">Назад</button>
+        </p>
+      </form>
+    </section>
+
+    <section id="screen-game" class="screen" hidden aria-labelledby="loc-h">
+      <h1 id="loc-h" tabindex="-1">—</h1>
+      <p id="loc-desc" class="loc-desc"></p>
+      <h2 id="actions-h">Действия</h2>
+      <ul id="actions-list" class="menu" aria-labelledby="actions-h"></ul>
+      <h2 id="go-h">Куда пойти</h2>
+      <ul id="go-list" class="menu" aria-labelledby="go-h"></ul>
+      <h2 id="log-h">Недавнее</h2>
+      <ul id="log-list" class="log-list" aria-labelledby="log-h"></ul>
+    </section>
+
+    <section id="screen-settings" class="screen" hidden aria-labelledby="set-h">
+      <h1 id="set-h" tabindex="-1">Настройки</h1>
+      <ul class="menu">
+        <li>
+          <label><input type="checkbox" id="set-sound" checked> Звук</label>
+        </li>
+        <li>
+          <label><input type="checkbox" id="set-adult" checked> Контент 18+ (подробные сцены)</label>
+        </li>
+        <li>
+          <label><input type="checkbox" id="set-cheats"> Читы</label>
+        </li>
+      </ul>
+      <p><button type="button" id="btn-settings-back">Назад</button></p>
+    </section>
+
+    <section id="screen-saves" class="screen" hidden aria-labelledby="sav-h">
+      <h1 id="sav-h" tabindex="-1">Сохранения</h1>
+      <p>Слот 1 используется для автосохранения.</p>
+      <ul id="saves-list" class="menu"></ul>
+      <p><button type="button" id="btn-saves-back">Назад</button></p>
+    </section>
+
+    <section id="screen-about" class="screen" hidden aria-labelledby="about-h">
+      <h1 id="about-h" tabindex="-1">Об игре</h1>
+      <p>Статический текстовый симулятор жизни. Управление с клавиатуры и кнопок. Сохранения в браузере (localStorage).</p>
+      <p>Сборка 1 — новая версия с нуля после поломок предыдущей.</p>
+      <p><button type="button" id="btn-about-back">Назад</button></p>
+    </section>
+
+    <section id="screen-death" class="screen" hidden aria-labelledby="death-h">
+      <h1 id="death-h" tabindex="-1">Конец жизни</h1>
+      <p id="death-bio"></p>
+      <ul class="menu">
+        <li><button type="button" id="btn-new-after-death">Новая жизнь</button></li>
+        <li><button type="button" id="btn-child-continue" hidden>Играть за ребёнка</button></li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title" tabindex="-1">—</h2>
+      <div id="modal-body"></div>
+      <p id="modal-actions"></p>
+    </div>
+  </div>
+
+  <script src="game.js?v=2"></script>
+</body>
+</html>
